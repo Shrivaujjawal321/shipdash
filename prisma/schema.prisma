@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  company   String?
+  plan      String   @default("free")
+  createdAt DateTime @default(now())
+  stores    Store[]
+  orders    Order[]
+}
+
+model Store {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  platform  String
+  storeUrl  String
+  apiKey    String?
+  status    String   @default("connected")
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Order {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id])
+  storeId         String?
+  store           Store?    @relation(fields: [storeId], references: [id])
+  externalOrderId String
+  customerName    String
+  customerPhone   String?
+  customerEmail   String?
+  shippingAddress String
+  weightKg        Float
+  dimensions      String?
+  codAmount       Float     @default(0)
+  orderValue      Float     @default(0)
+  status          String    @default("pending")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  shipment        Shipment?
+}
+
+model Shipment {
+  id                String    @id @default(cuid())
+  orderId           String    @unique
+  order             Order     @relation(fields: [orderId], references: [id])
+  courier           String
+  awbNumber         String    @unique
+  rate              Float
+  aiRecommended     Boolean   @default(false)
+  labelUrl          String?
+  currentStatus     String    @default("booked")
+  estimatedDelivery DateTime?
+  deliveredAt       DateTime?
+  trackingEvents    String    @default("[]")
+  createdAt         DateTime  @default(now())
+}
+
+model CourierRate {
+  id            String   @id @default(cuid())
+  courier       String
+  originPincode String
+  destPincode   String
+  weightSlab    String
+  rate          Float
+  estimatedDays Int
+  codCharges    Float    @default(0)
+  fetchedAt     DateTime @default(now())
+}

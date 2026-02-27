@@ -1,0 +1,34 @@
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { Check } from "lucide-react";
+
+interface CheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  onCheckedChange?: (checked: boolean) => void;
+}
+
+const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
+  ({ className, onCheckedChange, ...props }, ref) => {
+    return (
+      <label className="relative inline-flex items-center cursor-pointer">
+        <input
+          type="checkbox"
+          ref={ref}
+          className="sr-only peer"
+          onChange={(e) => onCheckedChange?.(e.target.checked)}
+          {...props}
+        />
+        <div
+          className={cn(
+            "h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 peer-checked:bg-primary peer-checked:text-primary-foreground flex items-center justify-center",
+            className
+          )}
+        >
+          <Check className="h-3 w-3 hidden peer-checked:block" />
+        </div>
+      </label>
+    );
+  }
+);
+Checkbox.displayName = "Checkbox";
+
+export { Checkbox };
